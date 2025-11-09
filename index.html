@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>StudyBabe Timer • XtinyWorksX</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;600;800&family=Fredoka+One&display=swap" rel="stylesheet">
+
+  <style>
+    /* ========= Variables & Themes ========= */
+    :root {
+      --bg-start: #ffeef6;
+      --bg-end:   #ffddec;
+      --accent:   #ff7bb1;
+      --muted:    #ffb6d6;
+      --card-bg:  rgba(255,255,255,0.92);
+      --glass:    rgba(255,255,255,0.65);
+      --text:     #5a1533;
+      --radius:   18px;
+      --shadow:   0 12px 40px rgba(87,18,50,0.08);
+      --controls-gap: 10px;
+      --logo-color: #b4467a;
+    }
+
+    :root[data-theme="holo"] {
+      --bg-start: #e7f6ff;
+      --bg-end:   #e6f7ff;
+      --accent:   #32b2ff;
+      --muted:    #8fd7ff;
+      --card-bg:  rgba(255,255,255,0.94);
+      --text:     #063a51;
+      --logo-color: #116aa0;
+    }
+
+    :root[data-theme="lavender"] {
+      --bg-start: #f6e9ff;
+      --bg-end:   #fbeefe;
+      --accent:   #a878ff;
+      --muted:    #d7b3ff;
+      --card-bg:  rgba(255,255,255,0.95);
+      --text:     #3b1f48;
+      --logo-color: #7a4ca8;
+    }
+
+    /* ========= Base ========= */
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: 'Nunito', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: radial-gradient(circle at 12% 12%, var(--bg-start), var(--bg-end));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      color:var(--text);
+    }
+
+    .card{
+      width: min(560px, 96vw);
+      background: linear-gradient(180deg, var(--card-bg), rgba(255,255,255,0.88));
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      text-align:center;
+      position:relative;
+      overflow:visible;
+      border: 1px solid rgba(255,255,255,0.5);
+    }
+
+    .top-row{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:8px;
+    }
+    .brand{
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+    .logo{
+      width:48px;
+      height:48px;
+      border-radius:12px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.94), var(--glass));
+      box-shadow: 0 8px 20px rgba(0,0,0,0.04);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family: 'Fredoka One', cursive;
+      color:var(--logo-color);
+      font-size:18px;
+      text-transform:lowercase;
+      letter-spacing:1px;
+    }
+    h1{ margin:0; font-size:1.15rem; font-weight:800; color:var(--text) }
+    .sub{ margin:0; font-size:0.78rem; color:rgba(0,0,0,0.35) }
+
+    .timer-wrap{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:12px;
+      margin-top:8px;
+    }
+
+    .timer{
+      width: min(280px, 72vw);
+      height: min(280px, 72vw);
+      border-radius:50%;
+      background: conic-gradient(from 270deg, rgba(255,123,177,0.12) 0deg, rgba(255,123,177,0.05) 360deg);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.05), inset 0 -8px 18px rgba(255,255,255,0.5);
+      touch-action: manipulation;
+    }
+
+    .time-text{
+      font-size:2.6rem;
+      font-weight:800;
+      color:var(--text);
+      text-shadow: 0 2px 0 rgba(255,255,255,0.6);
+      user-select:none;
+    }
+
+    svg.progress { position:absolute; width:100%; height:100%; transform: rotate(-90deg); }
+    circle.track { stroke: rgba(0,0,0,0.06); stroke-width:10; fill:none }
+    circle.progress { stroke: var(--accent); stroke-width:10; stroke-linecap:round; fill:none; stroke-dasharray: 628; stroke-dashoffset: 628; transition: stroke-dashoffset 0.4s linear; }
+
+    .pet-track{
+      width:70%;
+      height:20px;
+      margin-top:6px;
+      border-radius:99px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.7), rgba(255,255,255,0.5));
+      padding:4px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+      overflow:hidden;
+    }
+    .pet-fill{
+      width:0%;
+      height:100%;
+      border-radius:999px;
+      background: linear-gradient(90deg, var(--muted), var(--accent));
+      transition: width 0.45s ease;
+    }
+
+    .controls{
+      display:flex;
+      gap:var(--controls-gap);
+      justify-content:center;
+      margin-top:8px;
+      flex-wrap:wrap;
+    }
+    button.btn{
+      border: none;
+      padding:12px 14px;
+      min-width:92px;
+      border-radius:12px;
+      font-weight:800;
+      cursor:pointer;
+      background: linear-gradient(180deg, #fff, var(--glass));
+      box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+      color:var(--text);
+      transition: transform .12s ease, box-shadow .12s;
+      touch-action: manipulation;
+      font-size:0.95rem;
+    }
+    button.btn:active{ transform: translateY(2px) }
+    button.primary{
+      background: linear-gradient(180deg, var(--muted), var(--accent));
+      color: white;
+      border: none;
+      min-width:120px;
+    }
+    button.ghost{ background: transparent; border: 1px solid rgba(0,0,0,0.06) }
+
+    .modes{ display:flex; gap:8px; justify-content:center; margin-top:12px; flex-wrap:wrap }
+    .mode-btn{
+      padding:8px 10px;
+      border-radius:10px;
+      border:2px solid transparent;
+      background:rgba(255,255,255,0.75);
+      font-weight:700;
+      color:var(--text);
+      cursor:pointer;
+      min-width:78px;
+    }
+    .mode-btn.active{ border-color: rgba(0,0,0,0.06); box-shadow: 0 8px 20px rgba(0,0,0,0.04); }
+
+    .info-row{
+      display:flex;
+      gap:12px;
+      justify-content:space-between;
+      align-items:center;
+      margin-top:12px;
+      flex-wrap:wrap;
+    }
+    .counters{ display:flex; gap:10px; align-items:center; font-weight:700 }
+    .counter-bubble{
+      background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(255,255,255,0.9));
+      padding:8px 12px;
+      border-radius:12px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.04);
+      font-size:0.9rem;
+    }
+
+    .pet-area{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:center;
+      margin-top:10px;
+      flex-wrap:wrap;
+    }
+    .pet{
+      width:92px;
+      height:92px;
+      border-radius:16px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,255,255,0.9));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+      position:relative;
+      overflow:visible;
+    }
+    .pet img, .pet svg { width:72px; height:72px; pointer-events:none }
+    .pet-level{ font-weight:800; font-size:0.9rem; color:var(--text) }
+
+    .small-controls{ display:flex; gap:8px; align-items:center; justify-content:center; margin-top:8px; flex-wrap:wrap }
+    .theme-btn{ padding:8px 10px; border-radius:8px; border:1px solid rgba(0,0,0,0.06); background:rgba(255,255,255,0.85); font-weight:700; cursor:pointer; }
+
+    .export-btn{ padding:10px 12px; border-radius:10px; font-weight:800; }
+
+    @media (max-width:420px){
+      .time-text{ font-size:2.2rem }
+      .logo{ width:40px; height:40px; font-size:18px }
+      button.btn{ padding:10px 12px; min-width:86px; font-size:0.95rem }
+      .pet { width:72px; height:72px }
+    }
+
+    .sparkle {
+      position:absolute;
+      right:-10px;
+      top:-10px;
+      width:76px;
+      height:76px;
+      border-radius:10px;
+      background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.85), transparent 30%),
+                  radial-gradient(circle at 70% 70%, rgba(255,255,255,0.6), transparent 35%);
+      transform: rotate(10deg);
+      filter: blur(.6px);
+      opacity:0.95;
+    }
+
+    /* little footer logo text */
+    .footer-logo{
+      margin-top:12px;
+      font-size:0.85rem;
+      color:rgba(0,0,0,0.38);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap:8px;
+    }
+    .footer-logo b{ color: var(--logo-color); font-family: 'Fredoka One', cursive; text-transform:lowercase }
+  </style>
+</head>
+<body>
+  <div class="card" role="main" aria-labelledby="title">
+    <div class="top-row">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">xb</div>
+        <div>
+          <h1 id="title">StudyBabe Timer</h1>
+          <div class="sub">Y2K • Pet buddy • Export wallpapers</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="theme-btn" id="themePink" title="Y2K Pink">Pink</button>
+        <button class="theme-btn" id="themeHolo" title="Holo Blue">Holo</button>
+        <button class="theme-btn" id="themeLav" title="Lavender">Lav</button>
+      </div>
+    </div>
+
+    <div class="sparkle" aria-hidden="true"></div>
+
+    <div class="timer-wrap" role="region" aria-label="Timer">
+      <div class="timer" id="timerCircle" tabindex="0" aria-live="polite" title="Tap to Start/Pause">
+        <svg class="progress" viewBox="0 0 220 220" aria-hidden="true">
+          <circle class="track" cx="110" cy="110" r="100"></circle>
+          <circle class="progress" id="progressRing" cx="110" cy="110" r="100" stroke-dasharray="628" stroke-dashoffset="628"></circle>
+        </svg>
+
+        <div class="time-text" id="time">25:00</div>
+      </div>
+
+      <div class="pet-track" aria-hidden="true">
+        <div class="pet-fill" id="petFill"></div>
+      </div>
+
+      <div class="pet-area">
+        <div class="pet" title="Your study buddy">
+          <!-- placeholder for dynamic pet SVG -->
+          <div id="petHolder" aria-hidden="true"></div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px">
+          <div class="pet-level" id="petLevel">Choose pet</div>
+          <div style="font-size:0.85rem;color:rgba(0,0,0,0.45)">Grow by completing focus sessions</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap">
+        <label style="display:flex;gap:6px;align-items:center;font-weight:700">
+          <input type="radio" name="petChoice" value="cat" id="petCat"> Cat
+        </label>
+        <label style="display:flex;gap:6px;align-items:center;font-weight:700">
+          <input type="radio" name="petChoice" value="dog" id="petDog"> Dog
+        </label>
+      </div>
+
+      <div class="controls" role="group" aria-label="Timer controls">
+        <button class="btn primary" id="startBtn">Start</button>
+        <button class="btn" id="pauseBtn" disabled>Pause</button>
+        <button class="btn" id="resetBtn">Reset</button>
+      </div>
+
+      <div class="modes" role="tablist" aria-label="Modes">
+        <button class="mode-btn active" data-mins="25" id="focusMode">Focus 25</button>
+        <button class="mode-btn" data-mins="50" id="longFocus">Long 50</button>
+        <button class="mode-btn" data-mins="5" id="breakMode">Break 5</button>
+        <button class="mode-btn" data-mins="15" id="shortFocus">Focus 15</button>
+      </div>
+
+      <div class="small-controls">
+        <button class="btn ghost" id="soundToggle">🔔 Sound: On</button>
+        <button class="btn ghost" id="vibeToggle">📳 Vibe: On</button>
+        <button class="btn ghost export-btn" id="exportBtn">📸 Export Wallpaper</button>
+      </div>
+
+      <div class="info-row">
+        <div class="counters">
+          <div class="counter-bubble">Today: <span id="todayCount">0</span></div>
+          <div class="counter-bubble">Total: <span id="totalCount">0</span></div>
+        </div>
+
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn" id="resetProgress">Reset Progress</button>
+          <button class="btn" id="helpBtn">Help</button>
+        </div>
+      </div>
+
+      <div class="footer-logo">© <b>xtinyworksx</b></div>
+
+    </div>
+
+    <audio id="chime" src="assets/chime.mp3" preload="auto"></audio>
+  </div>
+
+  <script>
+    /* ========= Elements & State ========= */
+    const timeDisplay = document.getElementById('time');
+    const startBtn = document.getElementById('startBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const petFill = document.getElementById('petFill');
+    const petLevelText = document.getElementById('petLevel');
+    const todayCountEl = document.getElementById('todayCount');
+    const totalCountEl = document.getElementById('totalCount');
+    const chime = document.getElementById('chime');
+    const exportBtn = document.getElementById('exportBtn');
+    const soundToggle = document.getElementById('soundToggle');
+    const vibeToggle = document.getElementById('vibeToggle');
+    const petHolder = document.getElementById('petHolder');
+    const petCatRadio = document.getElementById('petCat');
+    const petDogRadio = document.getElementById('petDog');
+
+    const modeButtons = document.querySelectorAll('.mode-btn');
+    const progressRing = document.getElementById('progressRing');
+    const timerCircle = document.getElementById('timerCircle');
+
+    // durations (seconds)
+    const durations = { focus:25*60, long:50*60, break:5*60, short:15*60 };
+    let totalSeconds = durations.focus;
+    let currentSeconds = totalSeconds;
+    let timerInterval = null;
+    let running = false;
+
+    // storage
+    const STORAGE_KEY = 'studybabe_v2';
+    let state = loadState();
+
+    // apply theme
+    if(state.theme) {
+      if(state.theme === 'holo') document.documentElement.setAttribute('data-theme','holo');
+      else if(state.theme === 'lavender') document.documentElement.setAttribute('data-theme','lavender');
+      else document.documentElement.removeAttribute('data-theme');
+    }
+
+    // set selected pet radio
+    if(state.petChoice === 'dog') petDogRadio.checked = true;
+    else petCatRadio.checked = true;
+
+    // initial UI
+    updateCountsUI();
+    renderPetSVG();
+    updatePetUI();
+    updateDisplay();
+    updateProgressRing();
+    refreshSoundVibeUI();
+
+    /* ======== Storage helpers ======== */
+    function loadState(){
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(raw) {
+          const parsed = JSON.parse(raw);
+          // ensure today date is correct - if different, reset todaySessions
+          const todayIso = (new Date()).toISOString().slice(0,10);
+          if(parsed.todayDate !== todayIso){
+            parsed.todaySessions = 0;
+            parsed.todayDate = todayIso;
+          }
+          return Object.assign({ totalSessions:0, todaySessions:0, todayDate: (new Date()).toISOString().slice(0,10), petXP:0, petChoice:'cat', theme:'pink', sound:true, vibe:true }, parsed);
+        }
+      } catch(e){}
+      return { totalSessions:0, todaySessions:0, todayDate: (new Date()).toISOString().slice(0,10), petXP:0, petChoice:'cat', theme:'pink', sound:true, vibe:true };
+    }
+
+    function saveState(){
+      // ensure today's date correctness
+      const todayIso = (new Date()).toISOString().slice(0,10);
+      if(state.todayDate !== todayIso){
+        state.todaySessions = 0;
+        state.todayDate = todayIso;
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    /* ======== UI helpers ======== */
+    function formatTime(sec){
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return String(m).padStart(2,'0') + ":" + String(s).padStart(2,'0');
+    }
+
+    function updateDisplay(){
+      timeDisplay.textContent = formatTime(currentSeconds);
+    }
+
+    function updateProgressRing(){
+      const circum = 628;
+      const pct = (totalSeconds === 0) ? 0 : ((totalSeconds - currentSeconds) / totalSeconds);
+      const offset = Math.round(circum * (1 - pct));
+      progressRing.style.strokeDashoffset = offset;
+    }
+
+    function updateCountsUI(){
+      todayCountEl.textContent = state.todaySessions || 0;
+      totalCountEl.textContent = state.totalSessions || 0;
+    }
+
+    /* ======== Pet rendering & leveling ======== */
+    function renderPetSVG(){
+      // Render either cat or dog inline SVG into petHolder depending on state.petChoice
+      petHolder.innerHTML = '';
+      const choice = state.petChoice || 'cat';
+      if(choice === 'dog'){
+        petHolder.innerHTML = dogSVG();
+      } else {
+        petHolder.innerHTML = catSVG();
+      }
+      // micro transform based on level
+      const lvl = Math.floor((state.totalSessions||0) / 3) + 1;
+      const scale = 1 + Math.min(0.18, (lvl-1)*0.04);
+      const svg = petHolder.querySelector('svg');
+      if(svg) svg.style.transform = `scale(${scale})`;
+    }
+
+    function catSVG(){
+      return `
+      <svg viewBox="0 0 100 100" id="petSVG" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g id="catGroup">
+          <ellipse cx="50" cy="62" rx="26" ry="22" fill="#fff" />
+          <circle cx="36" cy="54" r="4" fill="#2a2a2a"/>
+          <circle cx="64" cy="54" r="4" fill="#2a2a2a"/>
+          <path d="M40 72 q10 6 20 0" stroke="#d66" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M30 40 q-12 -12 -6 -24 q10 8 14 4" fill="#fff" stroke="#ffc0dd" stroke-width="0.6"/>
+          <path d="M70 40 q12 -12 6 -24 q-10 8 -14 4" fill="#fff" stroke="#ffc0dd" stroke-width="0.6"/>
+          <ellipse cx="28" cy="64" rx="5" ry="3" fill="#ffccd9" opacity="0.9"/>
+          <ellipse cx="72" cy="64" rx="5" ry="3" fill="#ffccd9" opacity="0.9"/>
+        </g>
+      </svg>`;
+    }
+
+    function dogSVG(){
+      return `
+      <svg viewBox="0 0 100 100" id="petSVG" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g id="dogGroup">
+          <ellipse cx="50" cy="60" rx="28" ry="20" fill="#fff"/>
+          <circle cx="36" cy="54" r="4" fill="#2a2a2a"/>
+          <circle cx="64" cy="54" r="4" fill="#2a2a2a"/>
+          <path d="M38 72 q12 8 24 0" stroke="#d66" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M20 44 q-8 10 6 18" fill="#fff" stroke="#ffd7b9" stroke-width="0.6"/>
+          <path d="M80 44 q8 10 -6 18" fill="#fff" stroke="#ffd7b9" stroke-width="0.6"/>
+          <ellipse cx="26" cy="70" rx="5" ry="3" fill="#ffd6cc" opacity="0.9"/>
+          <ellipse cx="74" cy="70" rx="5" ry="3" fill="#ffd6cc" opacity="0.9"/>
+        </g>
+      </svg>`;
+    }
+
+    function updatePetUI(){
+      const total = state.totalSessions || 0;
+      const today = state.todaySessions || 0;
+      const lvl = Math.floor(total / 3) + 1;
+      const xpOfLevel = total % 3;
+      const pct = Math.min(100, Math.round((xpOfLevel/3) * 100));
+      petFill.style.width = pct + '%';
+      petLevelText.textContent = `${capitalize(state.petChoice || 'cat')} • Level ${lvl}`;
+      renderPetSVG();
+      updateCountsUI();
+    }
+
+    function capitalize(s){ return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+
+    function recordCompletedSession(){
+      state.totalSessions = (state.totalSessions || 0) + 1;
+      const todayIso = (new Date()).toISOString().slice(0,10);
+      if(state.todayDate !== todayIso){
+        state.todayDate = todayIso;
+        state.todaySessions = 0;
+      }
+      state.todaySessions = (state.todaySessions || 0) + 1;
+      state.petXP = state.totalSessions;
+      saveState();
+      updatePetUI();
+    }
+
+    /* ======== Timer logic ======== */
+    function startTimer(){
+      if(running) return;
+      running = true;
+      startBtn.disabled = true;
+      pauseBtn.disabled = false;
+      startBtn.textContent = 'Running…';
+
+      timerInterval = setInterval(() => {
+        if(currentSeconds > 0){
+          currentSeconds -= 1;
+          updateDisplay();
+          updateProgressRing();
+          if(Math.random() < 0.02) flashMotivation();
+        } else {
+          clearInterval(timerInterval);
+          running = false;
+          startBtn.disabled = false;
+          pauseBtn.disabled = true;
+          startBtn.textContent = 'Start';
+          if(totalSeconds >= 10*60){
+            recordCompletedSession();
+          }
+          if(state.sound){
+            try { chime.currentTime = 0; chime.play(); } catch(e){}
+          }
+          if(state.vibe && navigator.vibrate) navigator.vibrate([120,50,120]);
+          finishPulse();
+          // show end toast with motivational message
+          showEndMessage();
+        }
+      }, 1000);
+    }
+
+    function pauseTimer(){
+      if(!running) return;
+      clearInterval(timerInterval);
+      running = false;
+      startBtn.disabled = false;
+      pauseBtn.disabled = true;
+      startBtn.textContent = 'Start';
+    }
+
+    function resetTimer(){
+      clearInterval(timerInterval);
+      running = false;
+      startBtn.disabled = false;
+      pauseBtn.disabled = true;
+      startBtn.textContent = 'Start';
+      currentSeconds = totalSeconds;
+      updateDisplay();
+      updateProgressRing();
+    }
+
+    function setMode(seconds, buttonEl){
+      modeButtons.forEach(b => b.classList.remove('active'));
+      if(buttonEl) buttonEl.classList.add('active');
+      totalSeconds = seconds;
+      currentSeconds = seconds;
+      resetTimer();
+      updateDisplay();
+      updateProgressRing();
+    }
+
+    function flashMotivation(){
+      const phrases = [
+        "you’re doing amazing 💅",
+        "one minute at a time 🌸",
+        "keep going, study babe ✨",
+        "focus and sparkle 💖",
+        "small wins = big glow-up 🌟"
+      ];
+      const phrase = phrases[Math.floor(Math.random()*phrases.length)];
+      const toast = document.createElement('div');
+      toast.textContent = phrase;
+      toast.style.position = 'fixed';
+      toast.style.left = '50%';
+      toast.style.top = '14%';
+      toast.style.transform = 'translateX(-50%)';
+      toast.style.padding = '10px 14px';
+      toast.style.background = 'rgba(255,255,255,0.98)';
+      toast.style.borderRadius = '12px';
+      toast.style.boxShadow = '0 8px 20px rgba(0,0,0,0.06)';
+      toast.style.fontWeight = '700';
+      toast.style.zIndex = 9999;
+      document.body.appendChild(toast);
+      setTimeout(()=> toast.style.opacity = 0, 1800);
+      setTimeout(()=> { try{ document.body.removeChild(toast) }catch(e){} }, 2400);
+    }
+
+    function finishPulse(){
+      const prev = progressRing.style.transition;
+      progressRing.style.transition = 'stroke-dashoffset 0.28s cubic-bezier(.2,.9,.2,1)';
+      progressRing.style.strokeDashoffset = 0;
+      setTimeout(()=> {
+        progressRing.style.transition = 'none';
+        updateProgressRing();
+        setTimeout(()=> progressRing.style.transition = prev || 'stroke-dashoffset 0.4s linear', 50);
+      }, 800);
+    }
+
+    function showEndMessage(){
+      const msg = "You completed a session! 🎉";
+      const toast = document.createElement('div');
+      toast.textContent = msg;
+      toast.style.position = 'fixed';
+      toast.style.left = '50%';
+      toast.style.bottom = '12%';
+      toast.style.transform = 'translateX(-50%)';
+      toast.style.padding = '12px 18px';
+      toast.style.background = 'rgba(255,255,255,0.98)';
+      toast.style.borderRadius = '14px';
+      toast.style.boxShadow = '0 10px 30px rgba(0,0,0,0.08)';
+      toast.style.fontWeight = '800';
+      toast.style.zIndex = 9999;
+      document.body.appendChild(toast);
+      setTimeout(()=> toast.style.opacity = 0, 2600);
+      setTimeout(()=> { try{ document.body.removeChild(toast) }catch(e){} }, 3000);
+    }
+
+    /* ======== Listeners ======== */
+    startBtn.addEventListener('click', () => { if(state.vibe && navigator.vibrate) navigator.vibrate(20); startTimer(); });
+    pauseBtn.addEventListener('click', () => { if(state.vibe && navigator.vibrate) navigator.vibrate(20); pauseTimer(); });
+    resetBtn.addEventListener('click', () => { if(state.vibe && navigator.vibrate) navigator.vibrate(20); resetTimer(); });
+
+    modeButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mins = Number(btn.dataset.mins);
+        if(!isNaN(mins)) setMode(mins * 60, btn);
+      });
+    });
+
+    document.addEventListener('keydown', e => {
+      if(e.code === 'Space'){ e.preventDefault(); running ? pauseTimer() : startTimer(); }
+      else if(e.key.toLowerCase() === 'r'){ resetTimer(); }
+    });
+    timerCircle.addEventListener('click', () => { running ? pauseTimer() : startTimer(); });
+
+    /* ======== Theme buttons ======== */
+    document.getElementById('themePink').addEventListener('click', () => {
+      document.documentElement.removeAttribute('data-theme'); state.theme = 'pink'; saveState();
+    });
+    document.getElementById('themeHolo').addEventListener('click', () => {
+      document.documentElement.setAttribute('data-theme','holo'); state.theme = 'holo'; saveState();
+    });
+    document.getElementById('themeLav').addEventListener('click', () => {
+      document.documentElement.setAttribute('data-theme','lavender'); state.theme = 'lavender'; saveState();
+    });
+
+    /* ======== Sound & Vibe toggles ======== */
+    function refreshSoundVibeUI(){
+      soundToggle.textContent = (state.sound ? '🔔 Sound: On' : '🔕 Sound: Off');
+      vibeToggle.textContent = (state.vibe ? '📳 Vibe: On' : '🔕 Vibe: Off');
+    }
+    soundToggle.addEventListener('click', () => { state.sound = !state.sound; saveState(); refreshSoundVibeUI(); });
+    vibeToggle.addEventListener('click', () => { state.vibe = !state.vibe; saveState(); refreshSoundVibeUI(); });
+
+    /* ======== Pet choice listeners ======== */
+    petCatRadio.addEventListener('change', () => {
+      state.petChoice = 'cat'; saveState(); renderPetSVG(); updatePetUI();
+    });
+    petDogRadio.addEventListener('change', () => {
+      state.petChoice = 'dog'; saveState(); renderPetSVG(); updatePetUI();
+    });
+
+    /* ======== Export wallpaper (canvas) ======== */
+    exportBtn.addEventListener('click', async () => {
+      // Canvas 1080x1920 (phone wallpaper)
+      const w = 1080, h = 1920;
+      const cvs = document.createElement('canvas'); cvs.width = w; cvs.height = h;
+      const ctx = cvs.getContext('2d');
+
+      // background by theme
+      const theme = state.theme || 'pink';
+      let g = ctx.createLinearGradient(0,0,0,h);
+      if(theme === 'holo'){ g.addColorStop(0, '#e7f6ff'); g.addColorStop(1, '#e6f7ff'); }
+      else if(theme === 'lavender'){ g.addColorStop(0, '#f6e9ff'); g.addColorStop(1, '#fbeefe'); }
+      else { g.addColorStop(0, '#ffeef6'); g.addColorStop(1, '#ffddec'); }
+      ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
+
+      // sparkles
+      for(let i=0;i<50;i++){
+        const x = Math.random()*w;
+        const y = Math.random()*h*0.6;
+        const r = 2 + Math.random()*6;
+        ctx.fillStyle = 'rgba(255,255,255,0.6)';
+        ctx.beginPath(); ctx.ellipse(x,y,r,r/1.4,0,0,Math.PI*2); ctx.fill();
+      }
+
+      // big timer circle
+      const cx = w/2, cy = h*0.34, radius = Math.min(w*0.35, 360);
+      ctx.beginPath(); ctx.lineWidth = 28; ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.arc(cx, cy, radius, 0, Math.PI*2); ctx.stroke();
+
+      const pct = (totalSeconds === 0) ? 0 : ((totalSeconds - currentSeconds) / totalSeconds);
+      ctx.beginPath(); ctx.lineWidth = 18;
+      ctx.strokeStyle = (theme === 'holo' ? '#32b2ff' : (theme === 'lavender' ? '#a878ff' : '#ff7bb1'));
+      ctx.lineCap = 'round'; ctx.arc(cx, cy, radius, -Math.PI/2, (-Math.PI/2) + pct*Math.PI*2); ctx.stroke();
+
+      // timer text
+      ctx.fillStyle = '#3b1f48';
+      ctx.font = 'bold 120px Nunito, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(formatTime(currentSeconds), cx, cy + 28);
+
+      // draw pet (simple face) depending on choice
+      const petY = cy + radius + 170;
+      // white face
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(cx, petY, 150, 120, 0, 0, Math.PI*2); ctx.fill();
+      // eyes
+      ctx.fillStyle = '#2a2a2a'; ctx.beginPath(); ctx.ellipse(cx-45, petY-10, 18,22,0,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx+45, petY-10, 18,22,0,0,Math.PI*2); ctx.fill();
+      // blush
+      ctx.fillStyle = (theme === 'holo' ? 'rgba(140,215,255,0.9)' : (theme==='lavender' ? 'rgba(215,179,255,0.9)' : 'rgba(255,204,217,0.9)'));
+      ctx.beginPath(); ctx.ellipse(cx-82, petY+18, 22,12,0,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx+82, petY+18, 22,12,0,0,Math.PI*2); ctx.fill();
+
+      // mouth curve
+      ctx.strokeStyle = '#d66'; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.moveTo(cx-16, petY+20); ctx.quadraticCurveTo(cx, petY+44, cx+16, petY+20); ctx.stroke();
+
+      // small ears/tongue for dog
+      if((state.petChoice || 'cat') === 'dog'){
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.ellipse(cx-125, petY-25, 26,40, -0.6, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx+125, petY-25, 26,40, 0.6, 0, Math.PI*2); ctx.fill();
+      } else {
+        // cat ears
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.moveTo(cx-85, petY-80); ctx.lineTo(cx-55, petY-110); ctx.lineTo(cx-35, petY-80); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(cx+85, petY-80); ctx.lineTo(cx+55, petY-110); ctx.lineTo(cx+35, petY-80); ctx.fill();
+      }
+
+      // level & counts
+      ctx.fillStyle = '#4a2434'; ctx.font = 'bold 40px Nunito, sans-serif';
+      ctx.fillText(`${capitalize(state.petChoice || 'cat')} • Level ${Math.floor((state.totalSessions||0)/3) + 1}`, cx, petY + 120);
+
+      ctx.font = '600 34px Nunito, sans-serif';
+      ctx.fillText(`Today: ${state.todaySessions || 0} • Total: ${state.totalSessions || 0}`, cx, petY + 170);
+
+      // motivational message
+      ctx.font = '700 56px Nunito, sans-serif';
+      ctx.fillText('You completed a session!', cx, petY - 90);
+
+      // footer with logo text
+      ctx.font = '600 28px Nunito, sans-serif';
+      ctx.fillText('StudyBabe Timer •', cx - 60, h - 100);
+      ctx.fillStyle = (theme === 'holo' ? '#116aa0' : (theme === 'lavender' ? '#7a4ca8' : '#b4467a'));
+      ctx.font = '700 34px Fredoka One, sans-serif';
+      ctx.fillText('xtinyworksx', cx + 80, h - 100);
+
+      // download
+      cvs.toBlob((blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url;
+        a.download = `studybabe_wallpaper_${new Date().toISOString().slice(0,10)}.png`;
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      }, 'image/png');
+    });
+
+    /* ======== Reset progress & help ======== */
+    document.getElementById('resetProgress').addEventListener('click', () => {
+      if(!confirm('Reset your progress (total sessions & today)? This cannot be undone.')) return;
+      state.totalSessions = 0;
+      state.todaySessions = 0;
+      state.petXP = 0;
+      state.todayDate = (new Date()).toISOString().slice(0,10);
+      saveState(); updatePetUI();
+    });
+
+    document.getElementById('helpBtn').addEventListener('click', () => {
+      alert(
+        'Quick guide:\n\n- Tap the big circle or press Start to begin. Space toggles Start/Pause.\n- Complete focus sessions (≥10 min) to grow your pet (every 3 sessions = level up).\n- Export wallpaper to save a cute phone background with your pet and motivational message.\n- Choose cat or dog and change theme at the top.\n- Drop an MP3 at assets/chime.mp3 to enable sound (browsers require a user tap first).'
+      );
+    });
+
+    /* ======== Pet choice save on startup ======== */
+    function capitalize(s){ return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+
+    /* ======== startup utils ======== */
+    function updatePetUIInitial(){ updatePetUI(); renderPetSVG(); }
+    updatePetUIInitial();
+
+    // save on unload
+    window.addEventListener('beforeunload', () => saveState());
+
+    // make buttons mobile friendly
+    ['startBtn','pauseBtn','resetBtn','exportBtn'].forEach(id => {
+      const el = document.getElementById(id); if(el) el.style.touchAction = 'manipulation';
+    });
+
+    // prevent accidental text selection on long press
+    document.addEventListener('touchstart', () => {}, {passive:true});
+  </script>
+</body>
+</html>
